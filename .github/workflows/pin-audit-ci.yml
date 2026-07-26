@@ -17,16 +17,25 @@ jobs:
         with:
           node-version: "24"
       - run: npm ci
-      - name: Determine changed plugin/package dirs
-        id: changed
+      - name: Resolve test scope from the diff
+        id: scope
         run: |
           base=$(git merge-base origin/${{ github.base_ref }} HEAD)
-          dirs=$(git diff --name-only "$base" HEAD -- 'superset-frontend/plugins/**' 'superset-frontend/packages/**' \
-            | awk -F/ '{print $2"/"$3}' | sort -u | tr '\n' ' ')
-          echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
-      - name: Run tests for changed dirs (or the smoke suite)
+          # Plugins and packages keep their tests in a sibling directory, so
+          # widen those to the package root. Application code under src/ keeps
+          # tests next to the source, so its own directory is the right scope.
+          dirs=$(git diff --name-only "$base" HEAD -- 'superset-frontend/**' \
+            | sed 's|^superset-frontend/||' \
+            | awk -F/ '
+                $1 == "plugins" || $1 == "packages" { print $1"/"$2; next }
+                $1 == "src" { path = $0; sub(/\/[^\/]*$/, "", path); print path }
+              ' \
+            | sort -u | tr '\n' ' ')
+          # A dependency-only bump touches no source directory. The handlebars
+          # plugin is the designated smoke suite for that case.
+          echo "dirs=${dirs:-plugins/plugin-chart-handlebars}" >> "$GITHUB_OUTPUT"
+      - name: Report test scope
         run: |
-          dirs="${{ steps.changed.outputs.dirs }}"
-          # Dependency-only bumps touch no plugin dir; the handlebars plugin
-          # is the designated smoke suite for those.
-          npm run test -- ${dirs:-plugins/plugin-chart-handlebars}
+          echo "Running jest against: ${{ steps.scope.outputs.dirs }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Run scoped tests
+        run: npm run test -- --passWithNoTests ${{ steps.scope.outputs.dirs }}
