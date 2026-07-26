@@ -19,6 +19,11 @@ jobs:
       - run: npm ci
       - name: Resolve test scope from the diff
         id: scope
+        # Pathspecs resolve against the working directory, so this step has to
+        # run from the repository root. Run it from superset-frontend and it
+        # looks for superset-frontend/superset-frontend, matches nothing, and
+        # every PR quietly falls back to the smoke suite.
+        working-directory: ${{ github.workspace }}
         run: |
           base=$(git merge-base origin/${{ github.base_ref }} HEAD)
           # Plugins and packages keep their tests in a sibling directory, so
