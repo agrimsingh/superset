@@ -27,6 +27,13 @@ import MetadataBar, {
   MetadataType,
 } from '.';
 
+// react-resize-detector 12 ships non-configurable ESM exports, so the hook has
+// to be replaced through the module registry rather than jest.spyOn.
+jest.mock('react-resize-detector', () => {
+  const actual = jest.requireActual('react-resize-detector');
+  return { ...actual, useResizeDetector: jest.fn(actual.useResizeDetector) };
+});
+
 const DASHBOARD_TITLE = 'Added to 452 dashboards';
 const DASHBOARD_DESCRIPTION =
   'To preview the list of dashboards go to "More" settings on the right.';
@@ -41,18 +48,25 @@ const TAGS = ['management', 'research', 'poc'];
 const A_WEEK_AGO = 'a week ago';
 const TWO_DAYS_AGO = '2 days ago';
 
+const mockedUseResizeDetector =
+  resizeDetector.useResizeDetector as jest.MockedFunction<
+    typeof resizeDetector.useResizeDetector
+  >;
+const actualUseResizeDetector = mockedUseResizeDetector.getMockImplementation();
+
 const runWithBarCollapsed = async (func: Function) => {
-  const spy = jest.spyOn(resizeDetector, 'useResizeDetector');
-  let width: number;
-  spy.mockImplementation(props => {
+  let width = 0;
+  mockedUseResizeDetector.mockImplementation(((props: any) => {
     if (props?.onResize && !width) {
       width = 80;
-      props.onResize(width);
+      props.onResize({ width, height: 0, entry: null as unknown });
     }
-    return { ref: { current: undefined } };
-  });
+    return { ref: () => {} };
+  }) as never);
   await func();
-  spy.mockRestore();
+  mockedUseResizeDetector.mockImplementation(
+    actualUseResizeDetector as never as typeof resizeDetector.useResizeDetector,
+  );
 };
 
 const ITEMS: ContentType[] = [
