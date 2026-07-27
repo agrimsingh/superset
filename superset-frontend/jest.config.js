@@ -54,6 +54,9 @@ module.exports = {
     '<rootDir>/packages/[^/]+/__mocks__',
   ],
   setupFilesAfterEnv: ['<rootDir>/spec/helpers/setup.ts'],
+  // Recycle a worker once its heap grows past this, so a long run cannot walk
+  // the machine into swap and get the CI runner reclaimed.
+  workerIdleMemoryLimit: '1500MB',
   snapshotSerializers: ['@emotion/jest/serializer'],
   testEnvironmentOptions: {
     globalsCleanup: true,
