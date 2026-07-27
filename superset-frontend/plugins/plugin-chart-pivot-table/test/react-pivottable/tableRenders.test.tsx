@@ -27,16 +27,6 @@ import {
   groupingValueSort,
 } from '../../src/react-pivottable/utilities';
 
-jest.mock(
-  'react-icons/fa',
-  () => ({
-    FaSort: () => <span data-testid="sort-icon" />,
-    FaSortDown: () => <span data-testid="sort-desc-icon" />,
-    FaSortUp: () => <span data-testid="sort-asc-icon" />,
-  }),
-  { virtual: true },
-);
-
 /**
  * A minimal aggregatorsFactory that mirrors the production one.
  * PivotData's constructor calls `aggregatorsFactory(defaultFormatter)`
