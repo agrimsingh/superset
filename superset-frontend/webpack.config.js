@@ -466,6 +466,16 @@ const config = {
       // TODO: remove Handlebars alias once Handlebars NPM package has been updated to
       // correctly support webpack import (https://github.com/handlebars-lang/handlebars.js/issues/953)
       handlebars: 'handlebars/dist/handlebars.js',
+      // react-checkbox-tree ships a pre-bundled ESM artifact whose own Webpack
+      // runtime declares a top-level `__webpack_require__`, shadowing the host
+      // compilation's runtime (https://github.com/webpack/webpack/issues/20139).
+      // The React Refresh runtime injected into importing modules then resolves
+      // `__webpack_require__.$Refresh$` against that nested runtime and throws
+      // "Cannot set properties of undefined (setting 'runtime')". The CommonJS
+      // artifact keeps its nested runtime inside a factory function scope, so no
+      // shadowing occurs. Resolve to it until the Refresh plugin ships
+      // https://github.com/pmmmwh/react-refresh-webpack-plugin/pull/940.
+      'react-checkbox-tree$': 'react-checkbox-tree/lib/index.cjs',
       /*
       Temporary workaround to prevent Webpack from resolving moment locale
       files, which are unnecessary for this project and causing build warnings.
