@@ -1324,7 +1324,7 @@ test('different dashboard populates its own tabs and filters', async () => {
   render(<AlertReportModal {...dash99Props} />, { useRedux: true });
 
   userEvent.click(screen.getByTestId('contents-panel'));
-  await screen.findByText(/other dashboard/i);
+  await screen.findByText('Other Dashboard');
 
   // Wait for dashboard 99 tabs to load — increase timeout because the
   // component must first fetch /api/v1/report/99, then extract dashboard_id,

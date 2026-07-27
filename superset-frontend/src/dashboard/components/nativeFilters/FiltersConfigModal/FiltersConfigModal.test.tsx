@@ -23,6 +23,7 @@ import { dashboardLayout } from 'spec/fixtures/mockDashboardLayout';
 import mockDatasource, { datasourceId, id } from 'spec/fixtures/mockDatasource';
 import { buildNativeFilter } from 'spec/fixtures/mockNativeFilters';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -734,7 +735,9 @@ test('modifies the name of a filter', async () => {
   // Flush the 500ms debounce on the filter name input.
   // Using advanceTimersByTime instead of runAllTimers to avoid infinite
   // loops caused by recursive antd animation timers.
-  jest.advanceTimersByTime(1000);
+  act(() => {
+    jest.advanceTimersByTime(1000);
+  });
 
   // Switch back to real timers so waitFor polling works
   jest.useRealTimers();
