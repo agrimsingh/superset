@@ -391,6 +391,9 @@
     "@great-expectations/jsonforms-antd-renderers": {
       "antd": "$antd"
     },
+    "just-handlebars-helpers": {
+      "currencyformatter.js": "^2.2.0"
+    },
     "core-js": "^3.38.1",
     "dompurify": "^3.4.11",
     "esbuild": "^0.28.1",
