@@ -1,7 +1,13 @@
 name: pin-audit-ci
 on:
   pull_request:
-    paths: ["superset-frontend/**"]
+    # dependabot.yml is here because removing a dead ignore entry is a real
+    # remediation that touches no source. Without it such a pull request gets
+    # no check run at all, which reads as "waiting for CI" forever rather than
+    # as "verified".
+    paths:
+      - "superset-frontend/**"
+      - ".github/dependabot.yml"
 
 jobs:
   focused-tests:
