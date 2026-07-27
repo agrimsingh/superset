@@ -16,11 +16,16 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { forwardRef, HTMLAttributes, MouseEventHandler } from 'react';
+import {
+  forwardRef,
+  HTMLAttributes,
+  MouseEventHandler,
+  ReactElement,
+} from 'react';
 import { styled, SupersetTheme } from '@apache-superset/core/theme';
 
 interface IconButtonProps extends HTMLAttributes<HTMLDivElement> {
-  icon: JSX.Element;
+  icon: ReactElement;
   label?: string;
   onClick: MouseEventHandler<HTMLDivElement>;
   disabled?: boolean;
