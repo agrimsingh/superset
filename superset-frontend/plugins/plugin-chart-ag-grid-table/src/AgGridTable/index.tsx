@@ -248,7 +248,7 @@ const AgGridDataTable: FunctionComponent<AgGridTableProps> = memo(
 
     const onFilterTextBoxChanged = useCallback(
       (event: FormEvent<HTMLInputElement>) => {
-        const value = (event.target as HTMLInputElement).value;
+        const { value } = event.target as HTMLInputElement;
         if (serverPagination) {
           setSearchValue(value);
           debouncedSearch(value);
